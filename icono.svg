@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="52" fill="#1e1e2e"/>
+  <text x="128" y="128" font-size="100" fill="#cdd6f4" text-anchor="middle"
+        font-family="Georgia, 'DejaVu Serif', serif" font-style="italic">&#8747;&#960;</text>
+  <rect x="48" y="158" width="160" height="54" rx="14" fill="#e64553"/>
+  <text x="128" y="198" font-size="36" fill="#ffffff" text-anchor="middle"
+        font-family="'DejaVu Sans', sans-serif" font-weight="bold">PDF</text>
+</svg>

@@ -1,0 +1,247 @@
+\documentclass[12pt,a4paper]{article}
+
+% Paquetes básicos
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish,es-nodecimaldot,es-tabla]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{hyperref}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+% Estilo arXiv-like: título centrado, abstract en negrita, etc.
+\title{\bfseries Influencia de los grados de libertad en la distribución $F$: asimetría, cola derecha y cálculo de cuantiles para probabilidades menores a $0.5$}
+\author{Arturo Estadístico}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+En este trabajo se estudia de manera rigurosa y visual cómo los grados de libertad de las variables $\chi^2$ que componen la distribución $F$ determinan su forma, asimetría positiva y comportamiento de las colas. Se dedica especial atención al significado probabilístico de la asimetría, al sesgo inherente y a la pesadez de la cola derecha. Además, se presenta una sección detallada sobre el cálculo de cuantiles cuando la probabilidad acumulada es menor que $0.5$, explotando la relación recíproca $f_{\alpha}(d_1,d_2)=1/f_{1-\alpha}(d_2,d_1)$, acompañada de gráficos ilustrativos. El estilo busca ser explicativo e intuitivo sin sacrificar el rigor matemático.
+\end{abstract}
+
+\section{Definición y densidad de la distribución $F$}
+Sean $X_1\sim\chi^2_{d_1}$ y $X_2\sim\chi^2_{d_2}$ variables aleatorias independientes con $d_1,d_2>0$ grados de libertad. La variable aleatoria
+\begin{equation}\label{eq:defF}
+F = \frac{X_1/d_1}{X_2/d_2}
+\end{equation}
+sigue una distribución $F$ de Snedecor con $d_1$ y $d_2$ grados de libertad, denotada $F\sim F(d_1,d_2)$.
+Su función de densidad de probabilidad es
+\begin{equation}\label{eq:densidadF}
+f_F(x;d_1,d_2) = \frac{\Gamma\bigl(\frac{d_1+d_2}{2}\bigr)}{\Gamma\bigl(\frac{d_1}{2}\bigr)\,\Gamma\bigl(\frac{d_2}{2}\bigr)}
+\left(\frac{d_1}{d_2}\right)^{d_1/2}
+x^{\frac{d_1}{2}-1}
+\left(1+\frac{d_1}{d_2}x\right)^{-\frac{d_1+d_2}{2}},\quad x>0.
+\end{equation}
+La densidad está definida solo para $x>0$, lo que implica que el soporte es estrictamente positivo. Esta característica, junto con el comportamiento de la cola derecha, conduce a la asimetría positiva que discutiremos.
+
+\section{Momentos y medidas de forma}
+Los momentos de orden $k$ existen siempre que $d_2 > 2k$. La media y la varianza son
+\begin{align}
+\mathbb{E}[F] &= \frac{d_2}{d_2-2}, \qquad d_2 > 2,\label{eq:media}\\
+\operatorname{Var}(F) &= \frac{2d_2^2(d_1+d_2-2)}{d_1(d_2-2)^2(d_2-4)}, \qquad d_2 > 4.\label{eq:varianza}
+\end{align}
+El coeficiente de asimetría de Fisher (tercer momento central estandarizado) para $d_2>6$ es
+\begin{equation}\label{eq:asimetria}
+\gamma_1 = \frac{(2d_1 + d_2 - 2)\sqrt{8(d_2-4)}}{(d_2-6)\sqrt{d_1(d_1+d_2-2)}}.
+\end{equation}
+La curtosis (exceso) para $d_2>8$ vale
+\begin{equation}
+\gamma_2 = 12\,\frac{d_1(5d_2-22)(d_1+d_2-2) + (d_2-4)(d_2-2)^2}{d_1(d_2-6)(d_2-8)(d_1+d_2-2)}.
+\end{equation}
+
+\section{Influencia de los grados de libertad en la asimetría positiva}
+La expresión \eqref{eq:asimetria} es siempre positiva para cualquier par $(d_1,d_2)$ con $d_2>6$, confirmando que la distribución $F$ tiene asimetría positiva (cola derecha más larga). A medida que aumentan los grados de libertad, la asimetría disminuye, pero nunca se anula. En el límite $d_1,d_2\to\infty$, la distribución tiende a una normal, pero para muestras finitas la asimetría es apreciable.
+
+La Figura~\ref{fig:densidades} muestra cómo la densidad cambia con diferentes combinaciones de grados de libertad. Cuando $d_1$ y $d_2$ son pequeños, la cola derecha es muy pesada y la moda está muy cerca de cero; al aumentar los grados de libertad, la densidad se concentra alrededor de $1$ y la asimetría se reduce.
+
+% Las constantes de normalización C = Gamma((d1+d2)/2)/(Gamma(d1/2)Gamma(d2/2)) (d1/d2)^(d1/2)
+% están precalculadas porque pgfplots no dispone de la función gamma().
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xlabel = $x$,
+    ylabel = $f(x)$,
+    xmin = 0, xmax = 4,
+    ymin = 0, ymax = 1.2,
+    legend style={at={(0.95,0.95)},anchor=north east},
+    width = 12cm, height = 7cm,
+    title = {Densidad de $F(d_1,d_2)$ para distintas combinaciones}
+]
+\addplot[blue, thick, domain=0.01:4, samples=200]
+    { 0.31831 * x^(-0.5) * (1 + x)^(-1) };
+\addlegendentry{$F(1,1)$}
+
+\addplot[red, thick, domain=0.01:4, samples=200]
+    { (1 + 0.4*x)^(-3.5) };
+\addlegendentry{$F(2,5)$}
+
+\addplot[green!60!black, thick, domain=0.01:4, samples=200]
+    { 24.7053 * x^(1.5) * (1 + 2.5*x)^(-3.5) };
+\addlegendentry{$F(5,2)$}
+
+\addplot[orange, thick, domain=0.01:4, samples=200]
+    { 630 * x^4 * (1 + x)^(-10) };
+\addlegendentry{$F(10,10)$}
+
+\addplot[purple, thick, domain=0.01:4, samples=200]
+    { 923780 * x^9 * (1 + x)^(-20) };
+\addlegendentry{$F(20,20)$}
+\end{axis}
+\end{tikzpicture}
+\caption{Densidad de $F$ para distintos grados de libertad. Nótese la fuerte asimetría positiva cuando algún grado de libertad es pequeño.}
+\label{fig:densidades}
+\end{figure}
+
+En la Figura~\ref{fig:skewness} se muestra el coeficiente de asimetría en función de $d_2$ para varios valores fijos de $d_1$. Se observa que la asimetría es mayor cuando ambos grados de libertad son pequeños. Fijado $d_1$, la asimetría decrece rápidamente al aumentar $d_2$, pero se mantiene positiva incluso para valores grandes.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xlabel = $d_2$,
+    ylabel = $\gamma_1$,
+    xmin = 7, xmax = 50,
+    ymin = 0, ymax = 3.5,
+    legend style={at={(0.95,0.95)},anchor=north east},
+    width = 12cm, height = 7cm,
+    title = {Asimetría de $F(d_1,d_2)$ con $d_2>6$}
+]
+\addplot[blue, thick, domain=7:50, samples=200]
+    { (2*1 + x - 2)*sqrt(8*(x-4)) / ((x-6)*sqrt(1*(1+x-2))) };
+\addlegendentry{$d_1=1$}
+
+\addplot[red, thick, domain=7:50, samples=200]
+    { (2*2 + x - 2)*sqrt(8*(x-4)) / ((x-6)*sqrt(2*(2+x-2))) };
+\addlegendentry{$d_1=2$}
+
+\addplot[green!60!black, thick, domain=7:50, samples=200]
+    { (2*5 + x - 2)*sqrt(8*(x-4)) / ((x-6)*sqrt(5*(5+x-2))) };
+\addlegendentry{$d_1=5$}
+
+\addplot[orange, thick, domain=7:50, samples=200]
+    { (2*10 + x - 2)*sqrt(8*(x-4)) / ((x-6)*sqrt(10*(10+x-2))) };
+\addlegendentry{$d_1=10$}
+\end{axis}
+\end{tikzpicture}
+\caption{Coeficiente de asimetría $\gamma_1$ de la distribución $F$ en función de $d_2$, para $d_1=1,2,5,10$.}
+\label{fig:skewness}
+\end{figure}
+
+\section{Interpretación probabilística de la asimetría positiva}
+La asimetría positiva implica:
+\begin{itemize}
+\item \textbf{Moda $<$ mediana $<$ media.} La moda de la densidad está en $x_{\text{moda}} = \frac{d_2(d_1-2)}{d_1(d_2+2)}$ para $d_1>2$, que es menor que $1$ mientras la media (ecuación \eqref{eq:media}) es mayor que $1$. La mediana se encuentra entre ambos.
+\item \textbf{Cola derecha pesada.} La probabilidad de obtener valores grandes decae lentamente; por ejemplo, una $F$ con pocos grados de libertad puede generar cocientes de varianzas muestrales muy por encima de $1$ con mayor frecuencia que lo que un modelo simétrico sugeriría.
+\item \textbf{Relevancia en pruebas de hipótesis.} En ANOVA, el estadístico $F$ bajo la hipótesis nula sigue una distribución $F$ con asimetría positiva. La región de rechazo se ubica en la cola derecha, lo que es coherente con que la hipótesis alternativa suele postular un aumento de la varianza explicada.
+\end{itemize}
+
+\subsection{Comparación de las colas}
+En la Figura~\ref{fig:logtail} se comparan las colas derechas en escala logarítmica para enfatizar la diferencia de peso. La distribución $F(5,2)$ (intercambiando grados de libertad) tiene una cola mucho más pesada que $F(2,5)$, ilustrando cómo $d_2$ (los grados de libertad del denominador) controla la velocidad de decaimiento.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[
+    xlabel = $x$,
+    ylabel = $\log_{10} f(x)$,
+    xmin = 0, xmax = 6,
+    ymin = -4, ymax = 0.5,
+    legend style={at={(0.95,0.05)},anchor=south east},
+    width = 12cm, height = 7cm,
+    title = {Cola derecha en escala logarítmica}
+]
+\addplot[red, thick, domain=0.01:6, samples=200]
+    { log10( (1 + 0.4*x)^(-3.5) ) };
+\addlegendentry{$F(2,5)$}
+
+\addplot[green!60!black, thick, domain=0.01:6, samples=200]
+    { log10( 24.7053 * x^(1.5) * (1 + 2.5*x)^(-3.5) ) };
+\addlegendentry{$F(5,2)$}
+\end{axis}
+\end{tikzpicture}
+\caption{Colas derechas de $F(2,5)$ y $F(5,2)$ en escala logarítmica. La distribución con $d_2$ pequeño ($F(5,2)$) decae mucho más lentamente.}
+\label{fig:logtail}
+\end{figure}
+
+\section{Cálculo de cuantiles para probabilidades menores a 0.5}
+Los cuantiles de la distribución $F$ se definen como el valor $f_{\alpha}(d_1,d_2)$ tal que
+\begin{equation}\label{eq:cuantil}
+P\bigl(F(d_1,d_2) \le f_{\alpha}(d_1,d_2)\bigr) = \alpha.
+\end{equation}
+Cuando $\alpha < 0.5$, el cuantil se sitúa en la cola izquierda de la distribución. En las tablas estadísticas tradicionales, estos valores no suelen aparecer directamente, pero se pueden obtener a partir de la siguiente propiedad fundamental:
+\begin{equation}\label{eq:reciproca}
+f_{\alpha}(d_1,d_2) = \frac{1}{f_{1-\alpha}(d_2,d_1)}.
+\end{equation}
+Esta relación se deriva del hecho de que si $F \sim F(d_1,d_2)$, entonces $1/F \sim F(d_2,d_1)$. Por tanto,
+\begin{align*}
+\alpha = P(F \le f_\alpha(d_1,d_2)) &= P\!\left(\frac{1}{F} \ge \frac{1}{f_\alpha(d_1,d_2)}\right) \\
+&= 1 - P\!\left(\frac{1}{F} \le \frac{1}{f_\alpha(d_1,d_2)}\right) \\
+&= 1 - P\!\left(F(d_2,d_1) \le \frac{1}{f_\alpha(d_1,d_2)}\right),
+\end{align*}
+lo que implica $f_{1-\alpha}(d_2,d_1) = 1/f_\alpha(d_1,d_2)$, de donde se despeja \eqref{eq:reciproca}.
+
+\subsection{Ejemplo gráfico}
+La Figura~\ref{fig:cuantiles} ilustra la relación recíproca para $\alpha = 0.05$. En el panel superior se muestra la densidad de $F(5,10)$ con el área sombreada del $5\%$ inferior; el cuantil $f_{0.05}(5,10) \approx 0.211$. En el panel inferior, la densidad de $F(10,5)$ tiene sombreada el área superior del $5\%$, y su cuantil $f_{0.95}(10,5) \approx 4.74$, que es exactamente $1/0.211$ (pequeñas diferencias por redondeo). Así, para obtener un cuantil izquierdo de $F(5,10)$ basta con calcular el cuantil derecho de $F(10,5)$ y tomar su recíproco.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+% Gráfico superior: F(5,10) con área izquierda 0.05
+\begin{axis}[
+    name = plot1,
+    at = {(0cm,0cm)},
+    xlabel = $x$,
+    ylabel = $f(x)$,
+    xmin = 0, xmax = 3,
+    ymin = 0, ymax = 1,
+    width = 12cm, height = 6cm,
+    title = {$F(5,10)$ -- Área inferior $\alpha=0.05$}
+]
+\addplot[blue, thick, domain=0.01:3, samples=200]
+    { 10.3684 * x^(1.5) * (1 + 0.5*x)^(-7.5) };
+% Sombreado área izquierda
+\addplot[blue, fill=blue!20, domain=0.01:0.211, samples=100]
+    { 10.3684 * x^(1.5) * (1 + 0.5*x)^(-7.5) } \closedcycle;
+\node[pin={[pin distance=0.3cm]0:{$\scriptstyle f_{0.05}\approx0.211$}}, circle, fill, inner sep=1.2pt] at (axis cs:0.211,0) {};
+\end{axis}
+
+% Gráfico inferior: F(10,5) con área derecha 0.05
+\begin{axis}[
+    name = plot2,
+    at = {(0cm,-7cm)},
+    xlabel = $x$,
+    ylabel = $f(x)$,
+    xmin = 0, xmax = 8,
+    ymin = 0, ymax = 0.7,
+    width = 12cm, height = 6cm,
+    title = {$F(10,5)$ -- Área superior $1-\alpha=0.95$, cuantil $f_{0.95}\approx 4.74$}
+]
+\addplot[red, thick, domain=0.01:8, samples=200]
+    { 1876.87 * x^4 * (1 + 2*x)^(-7.5) };
+% Sombreado área derecha
+\addplot[red, fill=red!20, domain=4.74:8, samples=100]
+    { 1876.87 * x^4 * (1 + 2*x)^(-7.5) } \closedcycle;
+\node[pin={[pin distance=0.3cm]180:{$\scriptstyle f_{0.95}\approx4.74$}}, circle, fill, inner sep=1.2pt] at (axis cs:4.74,0) {};
+\end{axis}
+\end{tikzpicture}
+\caption{Ilustración de la propiedad recíproca: $f_{0.05}(5,10) = 1/f_{0.95}(10,5)$.}
+\label{fig:cuantiles}
+\end{figure}
+
+\subsection{Procedimiento de cálculo}
+Para determinar $f_\alpha(d_1,d_2)$ con $\alpha < 0.5$:
+\begin{enumerate}
+\item Calcular el cuantil derecho $f_{1-\alpha}(d_2,d_1)$ usando tablas o funciones estadísticas de software.
+\item Aplicar $f_\alpha(d_1,d_2) = 1 / f_{1-\alpha}(d_2,d_1)$.
+\end{enumerate}
+Este método es exacto y evita la necesidad de tablas extendidas para la cola izquierda. La Figura~\ref{fig:cuantiles} muestra por qué funciona: el área izquierda de una distribución se transforma en el área derecha de la distribución con grados de libertad intercambiados al tomar recíprocos.
+
+\section{Conclusiones}
+Hemos examinado cómo los grados de libertad $d_1$ y $d_2$ gobiernan la asimetría positiva de la distribución $F$. Valores pequeños de $d_2$ en particular producen colas derechas muy pesadas, lo que se refleja en un coeficiente de asimetría elevado. La media siempre supera a la mediana, y la moda es aún menor, consistente con el sesgo positivo. La relación recíproca para cuantiles permite obtener probabilidades acumuladas inferiores a $0.5$ de forma sencilla, aprovechando la simetría funcional de la distribución. Los gráficos presentados ayudan a consolidar una comprensión intuitiva y rigurosa de estos fenómenos.
+
+\end{document}

@@ -1,0 +1,5 @@
+# Cachés de Python
+__pycache__/
+*.pyc
+# PDFs generados (salida local)
+salida/
